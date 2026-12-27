@@ -2,11 +2,12 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e1230">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Шарики: путешествие по миру</title>
 <style>
 *{box-sizing:border-box}
@@ -179,6 +180,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .btn.hidden{display:none}
 .plane{display:inline-block;font-size:40px;animation:fly 1.6s ease-in-out infinite alternate}
 @keyframes fly{from{transform:translateX(-26px) rotate(-4deg)}to{transform:translateX(26px) rotate(4deg)}}
+.flyball{position:fixed;z-index:30;border-radius:50%;pointer-events:none;box-shadow:inset -4px -5px 8px rgba(0,0,0,.35),inset 3px 4px 8px rgba(255,255,255,.55),0 6px 14px rgba(0,0,0,.3)}
+.ball.land{animation:land .3s ease-out}
+@keyframes land{0%{transform:scale(1.22,.8)}55%{transform:scale(.92,1.08)}100%{transform:scale(1,1)}}
 .confetti{position:fixed;top:-24px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards;z-index:9}
 @keyframes fall{to{transform:translateY(112vh) rotate(760deg)}}
 .stop{cursor:pointer}
@@ -203,6 +207,21 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .mapbtns .btn.ghost{margin-left:0}
 .btn.danger{background:linear-gradient(180deg,#ff8a80,#ff4d6d);color:#3d0008;box-shadow:0 6px 18px rgba(255,77,109,.35)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.achcard{width:min(460px,92vw);max-height:82vh;display:flex;flex-direction:column;padding:24px 26px 20px}
+.achhead{display:flex;align-items:center;gap:12px;margin:12px 0 0;font-size:14px;color:var(--muted);flex:none}
+.achhead b{color:var(--accent)}
+.achbar{flex:1;height:8px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
+.achfill{height:100%;border-radius:6px;background:linear-gradient(90deg,#ffb347,#ffe07a);transition:width .4s}
+.achlist{display:flex;flex-direction:column;gap:8px;margin:12px 0 2px;overflow-y:auto;flex:1;min-height:0;padding-right:4px}
+.ach{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 14px;text-align:left;transition:background .25s,border-color .25s}
+.ach.got{background:linear-gradient(160deg,rgba(255,210,63,.24),rgba(255,138,61,.12));border-color:rgba(255,210,63,.55)}
+.aic{font-size:24px;text-align:center}
+.at{font-weight:bold}
+.ad{font-size:13px;color:var(--muted);margin-top:2px}
+.ast{font-size:20px;color:var(--accent);font-weight:bold}
+.toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-110px);background:linear-gradient(180deg,#ffe07a,#ffb347);color:#4a2500;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:26px;box-shadow:0 8px 24px rgba(255,180,60,.45);z-index:40;opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,1.3,.4,1),opacity .4s;max-width:88vw;text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1}
 </style>
 </head>
 <body>
@@ -216,13 +235,16 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   <button class="ctl" id="map" aria-label="Карта путешествия">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="2"/></svg>
   </button>
+  <button class="ctl" id="achbtn" aria-label="Достижения">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M7 4h10v3a5 5 0 0 1-10 0V4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 5H4.5A1.5 1.5 0 0 0 3 6.5C3 9 4.5 10.5 7 10.5M17 5h2.5A1.5 1.5 0 0 1 21 6.5c0 2.5-1.5 4-4 4M12 12v3m-3.5 4h7m-5.5-4h4l.8 4h-5.6l.8-4z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
   <button class="ctl" id="mute" aria-label="Звук вкл/выкл">
     <svg id="ic-on" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9c1.2 1 1.2 5 0 6M18.5 7c2.2 2.2 2.2 7.8 0 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     <svg id="ic-off" width="24" height="24" viewBox="0 0 24 24" fill="none" style="display:none"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="m16 9 5 6m0-6-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
   </button>
 </header>
 <div id="route"></div>
-<p class="hint">Нажми на трубу с шариками, затем на вторую — верхние шарики перельются. Собери четыре одинаковых в одной трубе.</p>
+<p class="hint">Нажми на трубу, затем на вторую — все верхние шарики одного цвета перельются вместе. Собери четыре одинаковых в одной трубе.</p>
 <main id="board" aria-label="Игровое поле"></main>
 <div class="bar">
   <button class="ctl" id="undo" aria-label="Отменить ход">
@@ -258,6 +280,19 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
     </div>
   </div>
 </div>
+<div id="achov" class="overlay hidden">
+  <div class="card achcard">
+    <h2>🏆 Достижения</h2>
+    <p class="maphint">Открываются по ходу путешествия.</p>
+    <div id="achhead" class="achhead"></div><div id="achlist" class="achlist"></div>
+    <div class="mapbtns">
+      <button id="closeach" class="btn ghost">Закрыть</button>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script src="/sdk.js"></script>
 <script>
 const MAX = 4;
 const COLORS = ['#ff4d6d','#ffd23f','#2ee6a8','#4cc9f0','#b967ff','#ff8a3d','#ff5fa2','#b5e655'];
@@ -336,7 +371,9 @@ function weather(){
   }
 }
 
-function generate(l){
+function generate(l){ gameplayStart();
+  gen++;
+  levelUndos = 0; levelBad = 0;
   const p = params(l);
   for (let tries = 0; tries < 50; tries++){
     tubes = [];
@@ -402,7 +439,6 @@ function renderRoute(){
   });
 }
 
-
 function fitTubes(){
   const n = tubes.length;
   if (!n) return;
@@ -415,8 +451,8 @@ function fitTubes(){
   document.documentElement.style.setProperty('--tw', tw + 'px');
 }
 window.addEventListener('resize', fitTubes);
-
 function render(){
+  fitTubes();
   board.innerHTML = '';
   tubes.forEach(function(t, i){
     const el = document.createElement('div');
@@ -438,11 +474,11 @@ function render(){
     board.appendChild(el);
   });
   document.getElementById('moves').textContent = 'Ходы: ' + moves;
-  fitTubes();
 }
 
+let animating = false, gen = 0;
 function pour(src, dst){
-  if (won) return false;
+  if (won || animating) return false;
   const s = tubes[src], d = tubes[dst];
   if (!s.length) return false;
   const run = topRun(s), space = MAX - d.length;
@@ -452,16 +488,83 @@ function pour(src, dst){
   tubes[dst].push.apply(tubes[dst], moved);
   hist.push({src: src, dst: dst, m: m});
   moves++;
+  totPours++;
+  try{ localStorage.setItem('bs_pours', String(totPours)); }catch(e){}
+  if (totPours >= 100) grantAch('p100');
+  if (totPours >= 1000) grantAch('p1000');
   selected = -1;
   beep(520, 0.1);
-  if (isWin()) win();
+  const willWin = isWin();
+  const g = gen;
+  const srcEls = board.children[src] ? Array.prototype.slice.call(board.children[src].children).filter(function(el){ return el.classList.contains('ball'); }) : [];
+  const srcRects = srcEls.slice(-m).map(function(el){ return el.getBoundingClientRect(); });
   render();
+  const dstEls = Array.prototype.slice.call(board.children[dst].children).filter(function(el){ return el.classList.contains('ball'); }).slice(-m);
+  dstEls.forEach(function(el){ el.style.visibility = 'hidden'; });
+  const dstRects = dstEls.map(function(el){ return el.getBoundingClientRect(); });
+  flyGroup(srcRects, dstRects, moved, dstEls, function(){ if (willWin && g === gen) win(); });
   return true;
+}
+function flyGroup(srcRects, dstRects, colors, dstEls, done){
+  const total = srcRects.length;
+  if (!total){ done && done(); return; }
+  animating = true;
+  let finished = 0, closed = false;
+  function complete(){
+    if (closed) return;
+    closed = true;
+    animating = false;
+    dstEls.forEach(function(el){ el.style.visibility = ''; el.classList.remove('land'); });
+    document.querySelectorAll('.flyball').forEach(function(el){ el.remove(); });
+    done && done();
+  }
+  srcRects.forEach(function(r, i){
+    const d = dstRects[i];
+    const c = document.createElement('div');
+    c.className = 'flyball';
+    c.style.background = COLORS[colors[i]];
+    c.style.left = r.left + 'px';
+    c.style.top = r.top + 'px';
+    c.style.width = r.width + 'px';
+    c.style.height = r.height + 'px';
+    document.body.appendChild(c);
+    const dx = d.left - r.left, dy = d.top - r.top;
+    const delay = i * 80, dur = 380;
+    let one_ = false;
+    function one(){
+      if (one_) return;
+      one_ = true;
+      if (c.parentNode) c.remove();
+      const el = dstEls[i];
+      if (el){
+        el.style.visibility = '';
+        el.classList.add('land');
+        setTimeout(function(){ el.classList.remove('land'); }, 300);
+      }
+      beep(360 + i * 60, 0.06, 'sine');
+      if (++finished >= total) complete();
+    }
+    try{
+      const a = c.animate([
+        {transform: 'translate(0,0)'},
+        {transform: 'translate(' + (dx / 2) + 'px,' + (dy / 2 - 48) + 'px)', offset: 0.5},
+        {transform: 'translate(' + dx + 'px,' + dy + 'px)'}
+      ], {duration: dur, delay: delay, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'both'});
+      a.onfinish = one;
+      a.oncancel = one;
+    }catch(e){ one(); }
+    setTimeout(one, delay + dur + 120);
+  });
+  setTimeout(complete, total * 80 + 700);
 }
 
 function undo(){
-  if (won || !hist.length) return;
+  if (won || animating || !hist.length) return;
   const h = hist.pop();
+  levelUndos++;
+  totUndos++;
+  try{ localStorage.setItem('bs_undos', String(totUndos)); }catch(e){}
+  if (totUndos >= 100) grantAch('thinker');
   const moved = tubes[h.dst].splice(tubes[h.dst].length - h.m, h.m);
   tubes[h.src].push.apply(tubes[h.src], moved);
   selected = -1;
@@ -470,8 +573,10 @@ function undo(){
 }
 
 function restart(){
+  gen++;
   tubes = initial.map(t => t.slice());
   hist = []; moves = 0; won = false; selected = -1;
+  levelUndos = 0; levelBad = 0;
   render();
 }
 
@@ -479,6 +584,44 @@ function win(){
   won = true;
   beepWin();
   confetti();
+  totWins++;
+  try{ localStorage.setItem('bs_wins', String(totWins)); }catch(e){}
+  if (totWins >= 10) grantAch('vet10');
+  if (totWins >= 50) grantAch('vet50');
+  const today = new Date().toISOString().slice(0, 10);
+  daysPlayed[today] = true;
+  try{ localStorage.setItem('bs_days', JSON.stringify(daysPlayed)); }catch(e){}
+  if (Object.keys(daysPlayed).length >= 10) grantAch('daily');
+  const hr = new Date().getHours();
+  if (hr >= 23 || hr < 5) grantAch('night');
+  if (stage <= CITIES.length * PER_CITY){
+    const cname = CITIES[cityOf(stage)].name;
+    if (cname === 'Токио') grantAch('tokyo');
+    if (cname === 'Париж') grantAch('paris');
+    if (cname === 'Дубай') grantAch('dubai');
+  }
+  if (levelUndos > 0){
+    grantAch('phoenix');
+    noUndoStreak = 0;
+    try{ localStorage.setItem('bs_streak', String(noUndoStreak)); }catch(e){}
+  } else {
+    noUndoStreak++;
+    try{ localStorage.setItem('bs_streak', String(noUndoStreak)); }catch(e){}
+    if (noUndoStreak >= 5) grantAch('streak');
+  }
+  const fullTubes = {};
+  tubes.forEach(function(t){
+    if (t.length === MAX && t.every(function(c){ return c === t[0]; })) fullTubes[t[0]] = true;
+  });
+  Object.keys(fullTubes).forEach(function(k2){ colorSet[k2] = true; });
+  try{ localStorage.setItem('bs_colors', JSON.stringify(colorSet)); }catch(e){}
+  if (Object.keys(colorSet).length >= COLORS.length) grantAch('artist');
+  if (stage > CITIES.length * PER_CITY){
+    endlessRounds++;
+    localStorage.setItem('bs_rounds', String(endlessRounds));
+    if (endlessRounds >= 10) grantAch('ten');
+  }
+  checkAch();
   const title = document.getElementById('wintitle');
   const emoji = document.getElementById('winemoji');
   const next = document.getElementById('next');
@@ -513,6 +656,7 @@ function win(){
     next.textContent = 'Дальше';
   }
   document.getElementById('overlay').classList.remove('hidden');
+  gameplayStop();
 }
 
 function confetti(){
@@ -672,9 +816,12 @@ function goTo(l){
   document.getElementById('mapov').classList.add('hidden');
   document.getElementById('overlay').classList.add('hidden');
   generate(stage);
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
 }
 document.getElementById('map').addEventListener('click', function(){
-  startMusic(); buildMap(); document.getElementById('mapov').classList.remove('hidden');
+  startMusic(); buildMap(); document.getElementById('mapov').classList.remove('hidden'); gameplayStop();
 });
 document.getElementById('closemap').addEventListener('click', function(){
   document.getElementById('mapov').classList.add('hidden');
@@ -692,7 +839,7 @@ document.getElementById('reset').addEventListener('click', function(){
 board.addEventListener('click', function(e){
   startMusic();
   const tube = e.target.closest('.tube');
-  if (!tube || won) return;
+  if (!tube || won || animating) return;
   const i = +tube.dataset.i;
   if (selected === -1){
     if (tubes[i].length){ selected = i; render(); }
@@ -701,6 +848,7 @@ board.addEventListener('click', function(e){
   if (selected === i){ selected = -1; render(); return; }
   const ok = pour(selected, i);
   if (!ok){
+    levelBad++;
     tube.classList.add('shake');
     beep(140, 0.15, 'square');
     setTimeout(function(){ tube.classList.remove('shake'); }, 320);
@@ -714,7 +862,7 @@ document.getElementById('next').addEventListener('click', function(){
   bumpMax();
   localStorage.setItem('bs_stage', String(stage));
   document.getElementById('overlay').classList.add('hidden');
-  generate(stage);
+  showInterstitial(function(){ generate(stage); });
 });
 document.getElementById('again').addEventListener('click', function(){
   stage = 1;
@@ -724,7 +872,7 @@ document.getElementById('again').addEventListener('click', function(){
   localStorage.setItem('bs_max', '1');
   localStorage.removeItem('bs_done');
   document.getElementById('overlay').classList.add('hidden');
-  generate(stage);
+  showInterstitial(function(){ generate(stage); });
 });
 document.getElementById('endless').addEventListener('click', function(){
   stage = CITIES.length * PER_CITY + 1;
@@ -733,6 +881,7 @@ document.getElementById('endless').addEventListener('click', function(){
   localStorage.setItem('bs_max', String(maxLevel));
   localStorage.setItem('bs_stage', String(stage));
   localStorage.setItem('bs_done', '1');
+  grantAch('orbit');
   document.getElementById('overlay').classList.add('hidden');
   generate(stage);
 });
@@ -751,6 +900,160 @@ document.getElementById('vol').addEventListener('input', function(e){
 });
 window.addEventListener('keydown', function(){ startMusic(); }, {once: true});
 
+/* ---------- достижения ---------- */
+const ACHS = [
+  {id:'first',  icon:'✈️', name:'Первый рейс',        desc:'Пройти первый уровень'},
+  {id:'volga',  icon:'🌇', name:'Родина героев',      desc:'Пройти все уровни Волгограда'},
+  {id:'half',   icon:'🗺️', name:'Половина мира',      desc:'Пройти 25 уровней'},
+  {id:'world',  icon:'🌍', name:'Кругосветка',        desc:'Пройти все 50 уровней'},
+  {id:'clean',  icon:'🎯', name:'Без права на ошибку', desc:'Пройти уровень без отмен хода'},
+  {id:'sprint', icon:'⚡', name:'Спринтер',           desc:'Пройти уровень за 15 ходов или меньше'},
+  {id:'orbit',  icon:'🚀', name:'На орбите',          desc:'Начать бесконечный режим'},
+  {id:'ten',    icon:'🔟', name:'Десятка',            desc:'Пройти 10 раундов в бесконечном режиме'},
+  {id:'jewel',  icon:'💎', name:'Ювелир',             desc:'Пройти уровень без неверных переливаний'},
+  {id:'turbo',  icon:'🏎️', name:'Турбо',              desc:'Пройти уровень за 10 ходов или меньше'},
+  {id:'marathon',icon:'🏃', name:'Марафонец',          desc:'Пройти уровень за 40 ходов и больше'},
+  {id:'phoenix',icon:'🔥', name:'Феникс',             desc:'Пройти уровень после отмены хода'},
+  {id:'streak', icon:'🌟', name:'Серия',              desc:'Пройти 5 уровней подряд без отмен'},
+  {id:'p100',   icon:'⚗️', name:'Переливатель',       desc:'Сделать 100 переливаний за всё время'},
+  {id:'p1000',  icon:'🛠️', name:'Легенда труб',       desc:'Сделать 1000 переливаний за всё время'},
+  {id:'thinker',icon:'🤔', name:'Сомневающийся',      desc:'Отменить ход 100 раз за всё время'},
+  {id:'vet10',  icon:'🎖️', name:'Стажёр',             desc:'Пройти 10 уровней'},
+  {id:'vet50',  icon:'🏅', name:'Ветеран побед',      desc:'Пройти 50 уровней'},
+  {id:'tokyo',  icon:'🌸', name:'Сакура',             desc:'Пройти уровень в Токио'},
+  {id:'paris',  icon:'🗼', name:'Романтик',           desc:'Пройти уровень в Париже'},
+  {id:'dubai',  icon:'🏙️', name:'Шейх',               desc:'Пройти уровень в Дубае'},
+  {id:'explorer',icon:'🧭', name:'Экскурсант',        desc:'Открыть 5 городов на карте'},
+  {id:'night',  icon:'🌙', name:'Полуночник',         desc:'Пройти уровень с 23:00 до 5 утра'},
+  {id:'artist', icon:'🎨', name:'Художник',           desc:'Собрать трубы всех восьми цветов'},
+  {id:'daily',  icon:'📅', name:'Постоянный игрок',   desc:'Играть 10 разных дней'}
+];
+let achState = {};
+try{ achState = JSON.parse(localStorage.getItem('bs_ach') || '{}') || {}; }catch(e){ achState = {}; }
+if (typeof achState !== 'object' || achState === null) achState = {};
+let endlessRounds = parseInt(localStorage.getItem('bs_rounds') || '0', 10);
+if (!(endlessRounds > 0)) endlessRounds = 0;
+let levelUndos = 0, levelBad = 0;
+let totPours = parseInt(localStorage.getItem('bs_pours') || '0', 10);
+if (!(totPours > 0)) totPours = 0;
+let totUndos = parseInt(localStorage.getItem('bs_undos') || '0', 10);
+if (!(totUndos > 0)) totUndos = 0;
+let totWins = parseInt(localStorage.getItem('bs_wins') || '0', 10);
+if (!(totWins > 0)) totWins = 0;
+let noUndoStreak = parseInt(localStorage.getItem('bs_streak') || '0', 10);
+if (!(noUndoStreak > 0)) noUndoStreak = 0;
+let daysPlayed = {};
+try{ daysPlayed = JSON.parse(localStorage.getItem('bs_days') || '{}') || {}; }catch(e){ daysPlayed = {}; }
+let colorSet = {};
+try{ colorSet = JSON.parse(localStorage.getItem('bs_colors') || '{}') || {}; }catch(e){ colorSet = {}; }
+
+function showToast(text){
+  const t = document.getElementById('toast');
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(showToast._tm);
+  showToast._tm = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+function grantAch(id){
+  if (achState[id]) return;
+  achState[id] = true;
+  try{ localStorage.setItem('bs_ach', JSON.stringify(achState)); }catch(e){}
+  const a = ACHS.filter(function(x){ return x.id === id; })[0];
+  if (a) showToast(a.icon + ' Достижение получено: ' + a.name);
+}
+function checkAch(){
+  grantAch('first');
+  if (stage >= PER_CITY) grantAch('volga');
+  if (maxLevel >= 25) grantAch('half');
+  if (maxLevel >= CITIES.length * PER_CITY) grantAch('world');
+  if (levelUndos === 0) grantAch('clean');
+  if (moves <= 15) grantAch('sprint');
+  if (levelBad === 0) grantAch('jewel');
+  if (moves <= 10) grantAch('turbo');
+  if (moves >= 40) grantAch('marathon');
+  if (Math.min(Math.ceil(maxLevel / PER_CITY), CITIES.length) >= 5) grantAch('explorer');
+}
+function buildAch(){
+  const list = document.getElementById('achlist');
+  list.innerHTML = '';
+  const gotCount = ACHS.filter(function(a){ return achState[a.id]; }).length;
+  const head = document.getElementById('achhead');
+  head.innerHTML = '<span>Получено: <b>' + gotCount + ' из ' + ACHS.length + '</b></span>';
+  const bar = document.createElement('div');
+  bar.className = 'achbar';
+  const fill = document.createElement('div');
+  fill.className = 'achfill';
+  fill.style.width = Math.round(gotCount / ACHS.length * 100) + '%';
+  bar.appendChild(fill);
+  head.appendChild(bar);
+  ACHS.forEach(function(a){
+    const got = !!achState[a.id];
+    const row = document.createElement('div');
+    row.className = 'ach' + (got ? ' got' : '');
+    const ic = document.createElement('div'); ic.className = 'aic'; ic.textContent = got ? a.icon : '🔒';
+    const tx = document.createElement('div'); tx.className = 'atx';
+    const t = document.createElement('div'); t.className = 'at'; t.textContent = a.name;
+    const d = document.createElement('div'); d.className = 'ad'; d.textContent = a.desc;
+    tx.appendChild(t); tx.appendChild(d);
+    const st = document.createElement('div'); st.className = 'ast'; st.textContent = got ? '✓' : '—';
+    row.appendChild(ic); row.appendChild(tx); row.appendChild(st);
+    list.appendChild(row);
+  });
+}
+document.getElementById('achbtn').addEventListener('click', function(){
+  startMusic(); buildAch(); document.getElementById('achov').classList.remove('hidden'); gameplayStop();
+});
+document.getElementById('closeach').addEventListener('click', function(){
+  document.getElementById('achov').classList.add('hidden');
+});
+document.getElementById('achov').addEventListener('click', function(e){
+  if (e.target === this) this.classList.add('hidden');
+});
+
+
+// ===== Yandex Games SDK =====
+let ysdk = null;
+let advBusy = false;
+let lastAdTime = 0;
+function initSDK(){
+  try{
+    if (typeof YaGames === 'undefined') return; // локальный запуск без SDK
+    YaGames.init().then(function(s){
+      ysdk = s;
+      try{ if (ysdk.features && ysdk.features.LoadingAPI) ysdk.features.LoadingAPI.ready(); }catch(e){}
+      gameplayStart();
+    }).catch(function(){});
+  }catch(e){}
+}
+function gameplayStart(){
+  try{ if (ysdk && ysdk.features && ysdk.features.GameplayAPI) ysdk.features.GameplayAPI.start(); }catch(e){}
+}
+function gameplayStop(){
+  try{ if (ysdk && ysdk.features && ysdk.features.GameplayAPI) ysdk.features.GameplayAPI.stop(); }catch(e){}
+}
+function setSoundsOff(){
+  if (musicGain) musicGain.gain.value = 0;
+  try{ if (actx && actx.state === 'running') actx.suspend(); }catch(e){}
+}
+function setSoundsOn(){
+  try{ if (actx && actx.state === 'suspended') actx.resume(); }catch(e){}
+  if (musicGain) musicGain.gain.value = muted ? 0 : vol / 100 * 0.5;
+}
+function showInterstitial(done){
+  if (!ysdk || advBusy || Date.now() - lastAdTime < 90000){ done(); return; }
+  advBusy = true;
+  gameplayStop();
+  ysdk.adv.showFullscreenAdv({callbacks:{
+    onOpen: function(){ setSoundsOff(); },
+    onClose: function(){ setSoundsOn(); advBusy = false; lastAdTime = Date.now(); done(); },
+    onError: function(){ setSoundsOn(); advBusy = false; lastAdTime = Date.now(); done(); }
+  }});
+}
+initSDK();
+document.addEventListener('visibilitychange', function(){
+  if (document.hidden){ gameplayStop(); setSoundsOff(); }
+  else { setSoundsOn(); gameplayStart(); }
+});
 window.__test = {
   set: function(a){ tubes = a.map(t => t.slice()); hist = []; moves = 0; won = false; selected = -1; render(); },
   state: function(){ return tubes; },
@@ -763,12 +1066,6 @@ window.__test = {
 if (journeyDone && stage <= CITIES.length * PER_CITY) stage = CITIES.length * PER_CITY + 1;
 applyVolume();
 generate(stage);
-fitTubes();
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function(){
-    navigator.serviceWorker.register('sw.js').catch(function(){});
-  });
-}
 </script>
 </body>
 </html>
