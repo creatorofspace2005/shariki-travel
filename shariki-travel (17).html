@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шарики: путешествие по миру</title>
+<style>
+*{box-sizing:border-box}
+:root{--panel:rgba(255,255,255,.09);--accent:#ffd23f;--text:#ffffff;--muted:#c9c4e8;--tw:44px}
+html,body{margin:0}
+body{min-height:100vh;color:var(--text);font-family:'PT Sans',Arial,sans-serif;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;background:#0e1230}
+.bg{position:fixed;inset:0;z-index:-2;transition:background 1.2s}
+.blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.5;z-index:-1;will-change:transform;transition:background 1.2s}
+.b1{width:46vmax;height:46vmax;left:-14vmax;top:-16vmax;animation:drift1 26s ease-in-out infinite alternate}
+.b2{width:40vmax;height:40vmax;right:-12vmax;top:8vmax;animation:drift2 31s ease-in-out infinite alternate}
+.b3{width:36vmax;height:36vmax;left:6vmax;bottom:-18vmax;animation:drift3 24s ease-in-out infinite alternate}
+.b4{width:30vmax;height:30vmax;right:2vmax;bottom:-14vmax;animation:drift1 35s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(9vmax,7vmax) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-8vmax,10vmax) scale(1.1)}}
+@keyframes drift3{to{transform:translate(7vmax,-8vmax) scale(1.2)}}
+/* Волгоград: тёплый закат над Волгой */
+.c0 .bg{background:linear-gradient(165deg,#3a1e2e 0%,#221030 45%,#1a2a45 100%)}
+.c0 .b1{background:radial-gradient(circle,#ff8a3d,transparent 70%)}
+.c0 .b2{background:radial-gradient(circle,#ffd23f,transparent 70%)}
+.c0 .b3{background:radial-gradient(circle,#c94f7b,transparent 70%)}
+.c0 .b4{background:radial-gradient(circle,#4cc9f0,transparent 70%)}
+.c0 .bg::after{content:'';position:absolute;left:50%;bottom:10%;width:24vmax;height:24vmax;margin-left:-12vmax;border-radius:50%;background:radial-gradient(circle,#ff9a4d 0%,rgba(255,140,60,.38) 45%,transparent 72%);filter:blur(12px)}
+/* Париж: ночь с луной и огнями */
+.c1 .bg{background:linear-gradient(165deg,#1c1640 0%,#16204a 50%,#0e1230 100%)}
+.c1 .b1{background:radial-gradient(circle,#ff5fa2,transparent 70%)}
+.c1 .b2{background:radial-gradient(circle,#7aa7ff,transparent 70%)}
+.c1 .b3{background:radial-gradient(circle,#b967ff,transparent 70%)}
+.c1 .b4{background:radial-gradient(circle,#4cc9f0,transparent 70%)}
+.c1 .bg::after{content:'';position:absolute;right:9%;top:11%;width:9vmax;height:9vmax;border-radius:50%;background:radial-gradient(circle,#fff6d8 0%,rgba(255,244,200,.45) 55%,transparent 76%);filter:blur(2px);box-shadow:0 0 44px rgba(255,240,180,.45)}
+/* Дубай: пустынный полдень */
+.c2 .bg{background:linear-gradient(165deg,#6b4a1e 0%,#a06a2c 42%,#2e1c0e 100%)}
+.c2 .b1{background:radial-gradient(circle,#ffb347,transparent 70%)}
+.c2 .b2{background:radial-gradient(circle,#ffd27a,transparent 70%)}
+.c2 .b3{background:radial-gradient(circle,#e8a54b,transparent 70%)}
+.c2 .b4{background:radial-gradient(circle,#ff8a3d,transparent 70%)}
+.c2 .bg::after{content:'';position:absolute;left:14%;top:13%;width:20vmax;height:20vmax;border-radius:50%;background:radial-gradient(circle,#ffe08a 0%,rgba(255,190,90,.4) 48%,transparent 74%);filter:blur(8px)}
+/* Рейкьявик: северное сияние */
+.c3 .bg{background:linear-gradient(165deg,#0a1626 0%,#0d2138 45%,#101a3a 100%)}
+.c3 .b1{background:radial-gradient(circle,#5ef2c6,transparent 70%)}
+.c3 .b2{background:radial-gradient(circle,#7ab8ff,transparent 70%)}
+.c3 .b3{background:radial-gradient(circle,#a86bff,transparent 70%)}
+.c3 .b4{background:radial-gradient(circle,#2ecf9e,transparent 70%)}
+.c3 .bg::after{content:'';position:absolute;left:6%;right:6%;top:7%;height:26%;background:linear-gradient(100deg,transparent 8%,rgba(94,242,198,.2) 34%,rgba(168,107,255,.18) 62%,transparent 92%);filter:blur(26px);animation:aurora 9s ease-in-out infinite alternate}
+/* Рим: тёплый вечер */
+.c4 .bg{background:linear-gradient(165deg,#4a2418 0%,#7a4030 45%,#2a1a2e 100%)}
+.c4 .b1{background:radial-gradient(circle,#ffb347,transparent 70%)}
+.c4 .b2{background:radial-gradient(circle,#ff8a3d,transparent 70%)}
+.c4 .b3{background:radial-gradient(circle,#c94f7b,transparent 70%)}
+.c4 .b4{background:radial-gradient(circle,#ffd23f,transparent 70%)}
+.c4 .bg::after{content:'';position:absolute;left:6%;bottom:8%;width:26vmax;height:16vmax;border-radius:50%;background:radial-gradient(circle,rgba(255,170,80,.5) 0%,rgba(255,140,60,.25) 50%,transparent 75%);filter:blur(16px)}
+/* Каир: пустынный закат */
+.c5 .bg{background:linear-gradient(165deg,#5a3a18 0%,#8a5a24 45%,#241408 100%)}
+.c5 .b1{background:radial-gradient(circle,#ffd27a,transparent 70%)}
+.c5 .b2{background:radial-gradient(circle,#ff9a4d,transparent 70%)}
+.c5 .b3{background:radial-gradient(circle,#e8b04b,transparent 70%)}
+.c5 .b4{background:radial-gradient(circle,#b9672f,transparent 70%)}
+.c5 .bg::after{content:'';position:absolute;right:12%;top:12%;width:16vmax;height:16vmax;border-radius:50%;background:radial-gradient(circle,#ffdf9a 0%,rgba(255,200,110,.42) 48%,transparent 74%);filter:blur(8px)}
+/* Нью-Йорк: ночь в большом городе */
+.c6 .bg{background:linear-gradient(165deg,#101426 0%,#1a1f3a 50%,#0c1020 100%)}
+.c6 .b1{background:radial-gradient(circle,#ffd23f,transparent 70%)}
+.c6 .b2{background:radial-gradient(circle,#4cc9f0,transparent 70%)}
+.c6 .b3{background:radial-gradient(circle,#b967ff,transparent 70%)}
+.c6 .b4{background:radial-gradient(circle,#ff5fa2,transparent 70%)}
+.c6 .bg::after{content:'';position:absolute;left:8%;right:8%;bottom:6%;height:18%;background:linear-gradient(180deg,transparent,rgba(255,210,63,.16) 40%,rgba(255,180,60,.28));filter:blur(14px)}
+/* Сидней: солнечный день у океана */
+.c7 .bg{background:linear-gradient(165deg,#1a5a8a 0%,#2a8ab8 45%,#0e3a5a 100%)}
+.c7 .b1{background:radial-gradient(circle,#9be7ff,transparent 70%)}
+.c7 .b2{background:radial-gradient(circle,#ffd23f,transparent 70%)}
+.c7 .b3{background:radial-gradient(circle,#4cc9f0,transparent 70%)}
+.c7 .b4{background:radial-gradient(circle,#e6f7ff,transparent 70%)}
+.c7 .bg::after{content:'';position:absolute;right:10%;top:10%;width:14vmax;height:14vmax;border-radius:50%;background:radial-gradient(circle,#fff6d8 0%,rgba(255,244,200,.45) 55%,transparent 76%);filter:blur(3px);box-shadow:0 0 40px rgba(255,240,180,.5)}
+/* Рио: тропический вечер */
+.c8 .bg{background:linear-gradient(165deg,#1a3a2a 0%,#2a7a5a 42%,#143a3a 100%)}
+.c8 .b1{background:radial-gradient(circle,#ffd23f,transparent 70%)}
+.c8 .b2{background:radial-gradient(circle,#ff8a3d,transparent 70%)}
+.c8 .b3{background:radial-gradient(circle,#2ee6a8,transparent 70%)}
+.c8 .b4{background:radial-gradient(circle,#4cc9f0,transparent 70%)}
+.c8 .bg::after{content:'';position:absolute;left:10%;bottom:12%;width:20vmax;height:20vmax;border-radius:50%;background:radial-gradient(circle,#ffe08a 0%,rgba(255,190,90,.4) 48%,transparent 74%);filter:blur(10px)}
+/* Токио: сакура в сумерках */
+.c9 .bg{background:linear-gradient(165deg,#2a1440 0%,#4a2058 45%,#1a1030 100%)}
+.c9 .b1{background:radial-gradient(circle,#ff8ab8,transparent 70%)}
+.c9 .b2{background:radial-gradient(circle,#b967ff,transparent 70%)}
+.c9 .b3{background:radial-gradient(circle,#ffd23f,transparent 70%)}
+.c9 .b4{background:radial-gradient(circle,#7ab8ff,transparent 70%)}
+.c9 .bg::after{content:'';position:absolute;left:50%;top:9%;width:11vmax;height:11vmax;margin-left:-5.5vmax;border-radius:50%;background:radial-gradient(circle,#ffe4f0 0%,rgba(255,183,213,.42) 52%,transparent 76%);filter:blur(4px);box-shadow:0 0 40px rgba(255,183,213,.4)}
+/* Бесконечный режим: космос */
+.ce .bg{background:linear-gradient(165deg,#101c3a 0%,#0e1230 50%,#071b33 100%)}
+.ce .b1{background:radial-gradient(circle,#7b2ff7,transparent 70%)}
+.ce .b2{background:radial-gradient(circle,#0aa5c9,transparent 70%)}
+.ce .b3{background:radial-gradient(circle,#e33d84,transparent 70%)}
+.ce .b4{background:radial-gradient(circle,#2ecf6e,transparent 70%)}
+@keyframes aurora{to{transform:translateX(5%) scaleY(1.25)}}
+
+/* Метки-точки на нечётных трубах */
+.tube{position:relative}
+.tube .mark{position:absolute;left:50%;bottom:-13px;width:8px;height:8px;margin-left:-4px;border-radius:50%;pointer-events:none;opacity:.95}
+.c0 .tube .mark{background:#ffb347;box-shadow:0 0 10px rgba(255,179,71,.85)}
+.c1 .tube .mark{background:#ffe07a;box-shadow:0 0 10px rgba(255,224,122,.85)}
+.c2 .tube .mark{background:#ffd27a;box-shadow:0 0 10px rgba(255,210,122,.85)}
+.c3 .tube .mark{background:#cfeaff;box-shadow:0 0 10px rgba(180,230,255,.9)}
+.c4 .tube .mark{background:#ffb347;box-shadow:0 0 10px rgba(255,179,71,.85)}
+.c5 .tube .mark{background:#ffd27a;box-shadow:0 0 10px rgba(255,210,122,.85)}
+.c6 .tube .mark{background:#ffd23f;box-shadow:0 0 10px rgba(255,210,63,.85)}
+.c7 .tube .mark{background:#9be7ff;box-shadow:0 0 10px rgba(155,231,255,.85)}
+.c8 .tube .mark{background:#7af0c9;box-shadow:0 0 10px rgba(122,240,201,.85)}
+.c9 .tube .mark{background:#ffb7d5;box-shadow:0 0 10px rgba(255,183,213,.85)}
+.ce .tube .mark{background:#9be7ff;box-shadow:0 0 10px rgba(155,231,255,.85)}
+/* Частицы погоды */
+#weather{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.pt{position:absolute;top:0;border-radius:50%;will-change:transform,opacity}
+@keyframes fall{from{transform:translateY(-10vh)}to{transform:translateY(112vh)}}
+@keyframes driftUp{from{transform:translate(0,2vh)}to{transform:translate(3vw,-10vh)}}
+@keyframes driftSide{from{transform:translate(-4vw,0)}to{transform:translate(6vw,-4vh)}}
+@keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.95}}
+.snow{background:#eef8ff;opacity:.9;box-shadow:0 0 6px rgba(210,240,255,.9);animation:fall linear infinite}
+.sun{background:#ffcf7a;filter:blur(1px);animation:driftUp 9s ease-in-out infinite alternate}
+.spark{animation:driftUp 11s ease-in-out infinite alternate,twinkle 3s ease-in-out infinite}
+.c1 .spark{background:#ffd9a0}
+.c7 .spark{background:#dff4ff}
+.c8 .spark{background:#c9ffd9}
+.ce .spark{background:#cfeaff}
+.sand{background:#ffd894;filter:blur(.5px);animation:driftSide 8s ease-in-out infinite alternate}
+.rain{background:rgba(170,205,255,.75);width:2px!important;border-radius:2px;animation:fall linear infinite;box-shadow:0 0 4px rgba(170,205,255,.4)}
+.petal{background:#ffb7d5;border-radius:60% 40% 60% 40%;opacity:.85;animation:fall linear infinite,sway 2.8s ease-in-out infinite alternate;box-shadow:0 0 4px rgba(255,183,213,.5)}
+@keyframes sway{from{margin-left:-14px}to{margin-left:14px}}
+header{width:100%;max-width:640px;display:flex;align-items:center;gap:12px;padding:14px 16px 2px}
+h1{font-size:22px;margin:0;color:var(--accent);letter-spacing:1px;text-shadow:0 2px 12px rgba(255,210,63,.35);white-space:nowrap}
+.pill{background:var(--panel);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:6px 14px;font-weight:bold;backdrop-filter:blur(6px);font-size:14px;white-space:nowrap}
+.spacer{flex:1}
+.ctl{width:50px;height:50px;border-radius:50%;background:var(--panel);border:1px solid rgba(255,255,255,.15);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s,transform .15s;backdrop-filter:blur(6px);flex:none}
+.ctl:hover{background:rgba(255,255,255,.2)}
+.ctl:active{transform:scale(.94)}
+/* маршрут */
+#route{display:flex;gap:8px;justify-content:center;padding:10px 12px 0;flex-wrap:wrap;max-width:640px}
+.stop{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:7px 10px;min-width:96px;opacity:.5;transition:opacity .4s,border-color .4s,box-shadow .4s;backdrop-filter:blur(6px)}
+.stop.done{opacity:.85}
+.stop.cur{opacity:1;border-color:#4fd2ff;box-shadow:0 0 18px rgba(80,200,255,.3)}
+.stop.maxc{opacity:1;border-color:rgba(255,210,63,.7);box-shadow:0 0 18px rgba(255,210,63,.28)}
+.stop.cur.maxc{box-shadow:0 0 18px rgba(80,200,255,.3),0 0 0 2px rgba(255,210,63,.5)}
+.stop .emoji{font-size:20px;line-height:1}
+.stop .cname{font-size:12px;color:var(--muted);white-space:nowrap}
+.stop.cur .cname{color:#fff;font-weight:bold}
+.dots{display:flex;gap:4px}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25)}
+.dot.on{background:var(--accent)}
+.hint{margin:10px 16px 0;color:var(--muted);font-size:15px;text-align:center;max-width:560px}
+#board{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px;padding:18px 12px 6px;max-width:640px}
+.tube{width:var(--tw);height:calc(var(--tw) * 4 + 2px);background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:2px solid rgba(255,255,255,.35);border-radius:5px 5px 22px 22px;display:flex;flex-direction:column-reverse;justify-content:flex-start;cursor:pointer;transition:transform .15s,border-color .2s,box-shadow .2s;padding-bottom:2px;backdrop-filter:blur(2px);box-shadow:0 0 14px rgba(255,255,255,.08)}
+.tube:hover{border-color:rgba(255,255,255,.6)}
+.tube.sel{border-color:var(--accent);box-shadow:0 0 22px rgba(255,210,63,.45),0 0 0 2px rgba(255,210,63,.35)}
+.tube.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-4px)}}
+.ball{width:100%;aspect-ratio:1/1;border-radius:50%;margin-top:2px;box-shadow:inset -4px -5px 8px rgba(0,0,0,.35),inset 3px 4px 8px rgba(255,255,255,.55),0 3px 8px rgba(0,0,0,.25)}
+.bar{display:flex;align-items:center;gap:14px;padding:12px 0 28px;flex-wrap:wrap;justify-content:center}
+.moves{color:var(--muted);min-width:90px;text-align:center;font-size:16px}
+.music{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid rgba(255,255,255,.15);border-radius:24px;padding:8px 14px;backdrop-filter:blur(6px)}
+.music svg{flex:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:110px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--fill,70%),rgba(255,255,255,.25) var(--fill,70%));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--accent);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--accent)}
+.overlay{position:fixed;inset:0;background:rgba(8,6,24,.75);display:flex;align-items:center;justify-content:center;z-index:10;backdrop-filter:blur(4px)}
+.overlay.hidden{display:none}
+.card{background:linear-gradient(160deg,#4a2580,#2a1560);padding:30px 40px;border-radius:22px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);max-width:86vw}
+.card h2{margin:0 0 8px;color:var(--accent)}
+.card p{margin:0;color:var(--muted)}
+.card .big{font-size:44px;margin:6px 0 2px}
+.btn{margin-top:18px;display:inline-block;background:linear-gradient(180deg,#ffe07a,#ffb347);color:#4a2500;border:none;border-radius:26px;padding:13px 40px;font-size:17px;font-weight:bold;cursor:pointer;transition:transform .15s,box-shadow .2s;box-shadow:0 6px 18px rgba(255,180,60,.35)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 9px 24px rgba(255,180,60,.45)}
+.btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);box-shadow:none;margin-left:10px}
+.btn.hidden{display:none}
+.plane{display:inline-block;font-size:40px;animation:fly 1.6s ease-in-out infinite alternate}
+@keyframes fly{from{transform:translateX(-26px) rotate(-4deg)}to{transform:translateX(26px) rotate(4deg)}}
+.confetti{position:fixed;top:-24px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(112vh) rotate(760deg)}}
+.stop{cursor:pointer}
+.mapcard{max-height:86vh;overflow-y:auto;width:min(420px,92vw);text-align:left}
+.mapcard h2{text-align:center}
+.maphint{text-align:center;font-size:14px;margin-bottom:14px}
+.cityblock{margin-bottom:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px}
+.ctitle{font-weight:bold;color:var(--accent);font-size:16px;margin-bottom:7px;display:flex;align-items:center;gap:7px}
+.lvls{display:flex;gap:6px}
+.lvl{flex:1;height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-weight:bold;font-size:16px;cursor:pointer;transition:background .2s,transform .15s;padding:0}
+.lvl:hover{background:rgba(255,255,255,.2)}
+.lvl:active{transform:scale(.94)}
+.lvl.done{background:rgba(46,230,168,.25);border-color:rgba(46,230,168,.5)}
+.lvl.max{background:linear-gradient(180deg,#ffe07a,#ffb347);color:#4a2500;border-color:transparent;box-shadow:0 0 12px rgba(255,210,63,.4)}
+.lvl.cur{background:linear-gradient(180deg,#7ef0ff,#38b6ff);color:#003044;border-color:transparent;box-shadow:0 0 14px rgba(80,200,255,.45)}
+.lvl.cur.max{box-shadow:0 0 12px rgba(255,210,63,.4),0 0 0 2px rgba(126,240,255,.7)}
+.lvl.lock{opacity:.45;cursor:default}
+.lvl.lock:hover{background:rgba(255,255,255,.08)}
+.endlessbtn{width:100%;height:42px;margin-bottom:12px}
+.mapbtns{display:flex;gap:10px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.mapbtns .btn{margin-top:8px;padding:11px 22px;font-size:15px}
+.mapbtns .btn.ghost{margin-left:0}
+.btn.danger{background:linear-gradient(180deg,#ff8a80,#ff4d6d);color:#3d0008;box-shadow:0 6px 18px rgba(255,77,109,.35)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
+<div id="weather"></div>
+<header>
+  <h1>Шарики · Путешествие</h1>
+  <div class="pill" id="levelpill">…</div>
+  <div class="spacer"></div>
+  <button class="ctl" id="map" aria-label="Карта путешествия">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="2"/></svg>
+  </button>
+  <button class="ctl" id="mute" aria-label="Звук вкл/выкл">
+    <svg id="ic-on" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9c1.2 1 1.2 5 0 6M18.5 7c2.2 2.2 2.2 7.8 0 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg id="ic-off" width="24" height="24" viewBox="0 0 24 24" fill="none" style="display:none"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="m16 9 5 6m0-6-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+</header>
+<div id="route"></div>
+<p class="hint">Нажми на трубу с шариками, затем на вторую — верхние шарики перельются. Собери четыре одинаковых в одной трубе.</p>
+<main id="board" aria-label="Игровое поле"></main>
+<div class="bar">
+  <button class="ctl" id="undo" aria-label="Отменить ход">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 14 4 9l5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10a6 6 0 0 1 0 12h-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <div class="moves" id="moves">Ходы: 0</div>
+  <button class="ctl" id="restart" aria-label="Начать уровень заново">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.5-5.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 3v4h-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <div class="music" title="Фоновая музыка">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 18V6l10-2v12" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="18" r="2.4" fill="var(--accent)"/><circle cx="17" cy="16" r="2.4" fill="var(--accent)"/></svg>
+    <input type="range" id="vol" min="0" max="100" value="60" aria-label="Громкость музыки">
+  </div>
+</div>
+<div id="overlay" class="overlay hidden">
+  <div class="card">
+    <h2 id="wintitle">Уровень пройден!</h2>
+    <div class="big" id="winemoji"></div>
+    <p id="wininfo"></p>
+    <button id="next" class="btn">Дальше</button>
+    <button id="again" class="btn hidden">Начать заново</button>
+    <button id="endless" class="btn ghost hidden">Бесконечный режим</button>
+  </div>
+</div>
+<div id="mapov" class="overlay hidden">
+  <div class="card mapcard">
+    <h2>Карта путешествия</h2>
+    <p class="maphint">Выбери город и уровень — можно вернуться в любой момент.</p>
+    <div id="mapgrid"></div>
+    <div class="mapbtns">
+      <button id="reset" class="btn danger">Начать заново</button>
+      <button id="closemap" class="btn ghost">Закрыть</button>
+    </div>
+  </div>
+</div>
+<script>
+const MAX = 4;
+const COLORS = ['#ff4d6d','#ffd23f','#2ee6a8','#4cc9f0','#b967ff','#ff8a3d','#ff5fa2','#b5e655'];
+const CITIES = [
+  {name:'Волгоград', emoji:'🌇'},
+  {name:'Париж', emoji:'🗼'},
+  {name:'Дубай', emoji:'🌴'},
+  {name:'Рейкьявик', emoji:'❄️'},
+  {name:'Рим', emoji:'🏛️'},
+  {name:'Каир', emoji:'🐪'},
+  {name:'Нью-Йорк', emoji:'🗽'},
+  {name:'Сидней', emoji:'🦘'},
+  {name:'Рио-де-Жанейро', emoji:'🏝️'},
+  {name:'Токио', emoji:'🌸'}
+];
+const PER_CITY = 5;
+let stage = parseInt(localStorage.getItem('bs_stage') || '1', 10);
+if (!(stage > 0)) stage = 1;
+let journeyDone = localStorage.getItem('bs_done') === '1';
+let maxLevel = parseInt(localStorage.getItem('bs_max') || '0', 10);
+if (!(maxLevel > 0)) maxLevel = Math.min(Math.max(stage, 1), CITIES.length * PER_CITY);
+if (stage <= CITIES.length * PER_CITY && stage > maxLevel) maxLevel = stage;
+localStorage.setItem('bs_max', String(maxLevel));
+function bumpMax(){ if (stage <= CITIES.length * PER_CITY && stage > maxLevel){ maxLevel = stage; localStorage.setItem('bs_max', String(maxLevel)); } }
+let muted = localStorage.getItem('bs_mute') === '1';
+let vol = localStorage.getItem('bs_vol'); vol = (vol === null || vol === '') ? 60 : Math.max(0, Math.min(100, parseInt(vol, 10) || 0));
+let tubes = [], initial = [], selected = -1, hist = [], moves = 0, won = false;
+
+const board = document.getElementById('board');
+const route = document.getElementById('route');
+
+function params(l){
+  if (l > CITIES.length * PER_CITY) return {c:8, n:10};
+  const c = Math.min(3 + Math.floor((l - 1) / 8), 8);
+  return {c: c, n: Math.min(c + 2, 10)};
+}
+function rnd(n){ return Math.floor(Math.random() * n); }
+function topRun(a){ let r = 1; for (let i = a.length - 2; i >= 0 && a[i] === a[a.length - 1]; i--) r++; return r; }
+function isWin(){ return tubes.every(t => t.length === 0 || (t.length === MAX && t.every(x => x === t[0]))); }
+function cityOf(l){ return Math.min(Math.floor((l - 1) / PER_CITY), CITIES.length); }
+
+function setBodyClass(){
+  const ci = cityOf(stage);
+  document.body.className = (stage > CITIES.length * PER_CITY) ? 'ce' : ('c' + ci);
+  weather();
+}
+const WEATHER = {
+  c0:{cls:'sun',   n:12, min:4, max:9},
+  c1:{cls:'spark', n:16, min:3, max:6},
+  c2:{cls:'sand',  n:18, min:2, max:5},
+  c3:{cls:'snow',  n:28, min:3, max:7},
+  c4:{cls:'sun',   n:12, min:4, max:8},
+  c5:{cls:'sand',  n:20, min:2, max:5},
+  c6:{cls:'rain',  n:36, min:8, max:14},
+  c7:{cls:'spark', n:14, min:3, max:6},
+  c8:{cls:'sun',   n:12, min:4, max:8},
+  c9:{cls:'petal', n:22, min:5, max:9},
+  ce:{cls:'spark', n:18, min:2, max:5}
+};
+function weather(){
+  const w = document.getElementById('weather');
+  if (!w) return;
+  w.innerHTML = '';
+  const cfg = WEATHER[document.body.className];
+  if (!cfg) return;
+  for (let i = 0; i < cfg.n; i++){
+    const p = document.createElement('span');
+    p.className = 'pt ' + cfg.cls;
+    const size = cfg.min + Math.random() * (cfg.max - cfg.min);
+    p.style.width = p.style.height = size.toFixed(1) + 'px';
+    p.style.left = (Math.random() * 100).toFixed(1) + 'vw';
+    p.style.animationDuration = (7 + Math.random() * 13).toFixed(1) + 's';
+    p.style.animationDelay = (-Math.random() * 15).toFixed(1) + 's';
+    if (cfg.cls !== 'snow' && cfg.cls !== 'rain') p.style.top = (10 + Math.random() * 75).toFixed(1) + 'vh';
+    w.appendChild(p);
+  }
+}
+
+function generate(l){
+  const p = params(l);
+  for (let tries = 0; tries < 50; tries++){
+    tubes = [];
+    for (let i = 0; i < p.c; i++) tubes.push(Array(MAX).fill(i));
+    for (let i = p.c; i < p.n; i++) tubes.push([]);
+    for (let s = 0; s < 40; s++){
+      const srcs = [];
+      for (let i = 0; i < tubes.length; i++) if (tubes[i].length) srcs.push(i);
+      const src = srcs[rnd(srcs.length)];
+      const run = topRun(tubes[src]);
+      const k = 1 + rnd(run);
+      const dsts = [];
+      for (let d = 0; d < tubes.length; d++) if (d !== src && MAX - tubes[d].length >= k) dsts.push(d);
+      if (!dsts.length) continue;
+      const dst = dsts[rnd(dsts.length)];
+      const moved = tubes[src].splice(tubes[src].length - k, k);
+      tubes[dst].push.apply(tubes[dst], moved);
+    }
+    if (!isWin()) break;
+  }
+  initial = tubes.map(t => t.slice());
+  hist = []; moves = 0; won = false; selected = -1;
+  renderRoute();
+  render();
+}
+
+function renderRoute(){
+  setBodyClass();
+  const pill = document.getElementById('levelpill');
+  if (stage > CITIES.length * PER_CITY){
+    pill.textContent = 'Бесконечный · ' + (stage - CITIES.length * PER_CITY);
+  } else {
+    const ci = cityOf(stage);
+    const wl = (stage - 1) % PER_CITY + 1;
+    pill.textContent = CITIES[ci].name + ' · ' + wl + '/' + PER_CITY;
+  }
+  route.innerHTML = '';
+  const curCi = cityOf(stage);
+  CITIES.forEach(function(city, i){
+    const done = maxLevel > (i + 1) * PER_CITY;
+    const cur = i === curCi;
+    const maxc = !done && i === cityOf(maxLevel);
+    const el = document.createElement('div');
+    el.className = 'stop' + (done ? ' done' : '') + (cur ? ' cur' : '') + (maxc ? ' maxc' : '');
+    const mark = done ? ' ✓' : '';
+    const em = document.createElement('span');
+    em.className = 'emoji';
+    em.textContent = city.emoji + mark;
+    const nm = document.createElement('span');
+    nm.className = 'cname';
+    nm.textContent = city.name;
+    const dots = document.createElement('div');
+    dots.className = 'dots';
+    let on = Math.max(0, Math.min(maxLevel - i * PER_CITY, PER_CITY));
+    for (let d = 0; d < PER_CITY; d++){
+      const dt = document.createElement('span');
+      dt.className = 'dot' + (d < on ? ' on' : '');
+      dots.appendChild(dt);
+    }
+    el.appendChild(em); el.appendChild(nm); el.appendChild(dots);
+    el.addEventListener('click', function(){ buildMap(); document.getElementById('mapov').classList.remove('hidden'); });
+    route.appendChild(el);
+  });
+}
+
+function render(){
+  board.innerHTML = '';
+  tubes.forEach(function(t, i){
+    const el = document.createElement('div');
+    el.className = 'tube' + (i === selected ? ' sel' : '');
+    el.dataset.i = i;
+    if (i % 2 === 0){
+      const mk = document.createElement('div');
+      mk.className = 'mark';
+      el.appendChild(mk);
+    }
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', 'Труба ' + (i + 1));
+    t.forEach(function(c){
+      const b = document.createElement('div');
+      b.className = 'ball';
+      b.style.background = COLORS[c];
+      el.appendChild(b);
+    });
+    board.appendChild(el);
+  });
+  document.getElementById('moves').textContent = 'Ходы: ' + moves;
+}
+
+function pour(src, dst){
+  if (won) return false;
+  const s = tubes[src], d = tubes[dst];
+  if (!s.length) return false;
+  const run = topRun(s), space = MAX - d.length;
+  if (space === 0 || (d.length && d[d.length - 1] !== s[s.length - 1])) return false;
+  const m = Math.min(run, space);
+  const moved = s.splice(s.length - m, m);
+  tubes[dst].push.apply(tubes[dst], moved);
+  hist.push({src: src, dst: dst, m: m});
+  moves++;
+  selected = -1;
+  beep(520, 0.1);
+  if (isWin()) win();
+  render();
+  return true;
+}
+
+function undo(){
+  if (won || !hist.length) return;
+  const h = hist.pop();
+  const moved = tubes[h.dst].splice(tubes[h.dst].length - h.m, h.m);
+  tubes[h.src].push.apply(tubes[h.src], moved);
+  selected = -1;
+  beep(300, 0.08);
+  render();
+}
+
+function restart(){
+  tubes = initial.map(t => t.slice());
+  hist = []; moves = 0; won = false; selected = -1;
+  render();
+}
+
+function win(){
+  won = true;
+  beepWin();
+  confetti();
+  const title = document.getElementById('wintitle');
+  const emoji = document.getElementById('winemoji');
+  const next = document.getElementById('next');
+  const again = document.getElementById('again');
+  const endless = document.getElementById('endless');
+  again.classList.add('hidden');
+  endless.classList.add('hidden');
+  next.classList.remove('hidden');
+  if (stage > CITIES.length * PER_CITY){
+    title.textContent = 'Уровень пройден!';
+    emoji.textContent = '⭐';
+    document.getElementById('wininfo').textContent = 'Ходов: ' + moves;
+    next.textContent = 'Дальше';
+  } else if (stage === CITIES.length * PER_CITY){
+    title.textContent = 'Путешествие завершено!';
+    emoji.textContent = '🌍';
+    document.getElementById('wininfo').textContent = 'Все десять городов пройдены. Ходов в финале: ' + moves;
+    next.classList.add('hidden');
+    again.classList.remove('hidden');
+    endless.classList.remove('hidden');
+  } else if (stage % PER_CITY === 0){
+    const ci = cityOf(stage);
+    const nc = CITIES[Math.min(ci + 1, CITIES.length - 1)];
+    title.textContent = CITIES[ci].name + ' пройден!';
+    emoji.innerHTML = '<span class="plane">✈️</span>';
+    document.getElementById('wininfo').textContent = 'Ходов: ' + moves + '. Следующая остановка — ' + nc.name;
+    next.textContent = 'Летим дальше';
+  } else {
+    title.textContent = 'Уровень пройден!';
+    emoji.textContent = '🎉';
+    document.getElementById('wininfo').textContent = 'Ходов: ' + moves;
+    next.textContent = 'Дальше';
+  }
+  document.getElementById('overlay').classList.remove('hidden');
+}
+
+function confetti(){
+  for (let i = 0; i < 36; i++){
+    const s = document.createElement('span');
+    s.className = 'confetti';
+    s.style.left = rnd(100) + 'vw';
+    s.style.background = COLORS[rnd(COLORS.length)];
+    s.style.animationDuration = (2.2 + rnd(20) / 10) + 's';
+    s.style.animationDelay = (rnd(6) / 10) + 's';
+    document.body.appendChild(s);
+    s.addEventListener('animationend', function(){ s.remove(); });
+  }
+}
+
+/* ---------- звук ---------- */
+let actx = null;
+function ctx(){
+  if (!actx){
+    try{ actx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){}
+  }
+  if (actx && actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function beep(f, d, type){
+  if (muted) return;
+  try{
+    const a = ctx();
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine';
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.12, a.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + d);
+    o.connect(g); g.connect(a.destination);
+    o.start(); o.stop(a.currentTime + d);
+  }catch(e){}
+}
+function beepWin(){ [523, 659, 784, 1046].forEach(function(f, i){ setTimeout(function(){ beep(f, 0.25); }, i * 140); }); }
+
+const CHORDS = [
+  [220.00, 261.63, 329.63],
+  [174.61, 220.00, 261.63],
+  [196.00, 261.63, 329.63],
+  [196.00, 246.94, 293.66]
+];
+const BASS = [110.00, 87.31, 130.81, 98.00];
+let musicGain = null, musicTimer = null, chordIdx = 0, musicStarted = false;
+
+function padTone(freq, dur, when){
+  const a = actx;
+  const o = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter();
+  o.type = 'sine'; o2.type = 'triangle';
+  o.frequency.value = freq; o2.frequency.value = freq * 2.002;
+  f.type = 'lowpass'; f.frequency.value = 1100;
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.linearRampToValueAtTime(0.042, when + dur * 0.4);
+  g.gain.linearRampToValueAtTime(0.0001, when + dur);
+  o.connect(f); o2.connect(f); f.connect(g); g.connect(musicGain);
+  o.start(when); o2.start(when);
+  o.stop(when + dur + 0.1); o2.stop(when + dur + 0.1);
+}
+function pluck(freq, when){
+  const a = actx;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = 'sine'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.linearRampToValueAtTime(0.05, when + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, when + 1.6);
+  o.connect(g); g.connect(musicGain);
+  o.start(when); o.stop(when + 1.7);
+}
+function bassTone(freq, dur, when){
+  const a = actx;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = 'sine'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.linearRampToValueAtTime(0.065, when + 0.7);
+  g.gain.linearRampToValueAtTime(0.0001, when + dur);
+  o.connect(g); g.connect(musicGain);
+  o.start(when); o.stop(when + dur + 0.1);
+}
+function musicBar(){
+  if (!actx || muted) return;
+  const now = actx.currentTime + 0.05;
+  const ci = chordIdx % CHORDS.length; chordIdx++;
+  const ch = CHORDS[ci];
+  padTone(ch[0] / 2, 5.2, now);
+  ch.forEach(function(f){ padTone(f, 5.2, now); });
+  bassTone(BASS[ci], 5.2, now);
+  const pat = (chordIdx % 2) ? [0,1,2,1,0,2,1,2] : [0,2,1,2,0,1,2,1];
+  for (let s = 0; s < 8; s++){
+    const step = now + s * 0.5;
+    let n = ch[pat[s]];
+    if (s === 7) n = n * 2;
+    pluck(n, step);
+    if (s === 3) pluck(ch[2] * 2, step + 0.25);
+  }
+}
+function startMusic(){
+  if (musicStarted) return;
+  musicStarted = true;
+  try{
+    const a = ctx();
+    if (!a) return;
+    musicGain = a.createGain();
+    musicGain.gain.value = muted ? 0 : vol / 100 * 0.5;
+    musicGain.connect(a.destination);
+    musicBar();
+    musicTimer = setInterval(musicBar, 4000);
+  }catch(e){}
+}
+function applyVolume(){
+  const v = document.getElementById('vol');
+  v.value = vol;
+  v.style.setProperty('--fill', vol + '%');
+  if (musicGain) musicGain.gain.value = muted ? 0 : vol / 100 * 0.5;
+}
+
+function buildMap(){
+  const g = document.getElementById('mapgrid');
+  g.innerHTML = '';
+  CITIES.forEach(function(city, ci){
+    const block = document.createElement('div');
+    block.className = 'cityblock';
+    const t = document.createElement('div');
+    t.className = 'ctitle';
+    t.textContent = city.emoji + ' ' + city.name;
+    const row = document.createElement('div');
+    row.className = 'lvls';
+    for (let n = 1; n <= PER_CITY; n++){
+      const l = ci * PER_CITY + n;
+      const locked = l > maxLevel;
+      const b = document.createElement('button');
+      b.className = 'lvl' + (locked ? ' lock' : '') + (l < maxLevel ? ' done' : '') + (l === maxLevel ? ' max' : '') + (l === stage ? ' cur' : '');
+      b.textContent = locked ? n + ' 🔒' : (l < maxLevel ? n + ' ✓' : String(n));
+      b.setAttribute('aria-label', city.name + ', уровень ' + n + (locked ? ', закрыт' : ''));
+      if (!locked) b.addEventListener('click', function(){ goTo(l); });
+      row.appendChild(b);
+    }
+    block.appendChild(t); block.appendChild(row);
+    g.appendChild(block);
+  });
+  if (journeyDone){
+    const eb = document.createElement('button');
+    eb.className = 'lvl endlessbtn';
+    eb.textContent = '∞ Бесконечный режим';
+    eb.addEventListener('click', function(){ goTo(CITIES.length * PER_CITY + 1); });
+    g.appendChild(eb);
+  }
+}
+function goTo(l){
+  stage = l;
+  bumpMax();
+  journeyDone = false;
+  localStorage.setItem('bs_stage', String(l));
+  localStorage.removeItem('bs_done');
+  document.getElementById('mapov').classList.add('hidden');
+  document.getElementById('overlay').classList.add('hidden');
+  generate(stage);
+}
+document.getElementById('map').addEventListener('click', function(){
+  startMusic(); buildMap(); document.getElementById('mapov').classList.remove('hidden');
+});
+document.getElementById('closemap').addEventListener('click', function(){
+  document.getElementById('mapov').classList.add('hidden');
+});
+document.getElementById('mapov').addEventListener('click', function(e){
+  if (e.target === this) this.classList.add('hidden');
+});
+document.getElementById('reset').addEventListener('click', function(){
+  if (!confirm('Начать путешествие заново с Волгограда? Прогресс сбросится.')) return;
+  maxLevel = 1;
+  localStorage.setItem('bs_max', '1');
+  goTo(1);
+});
+
+board.addEventListener('click', function(e){
+  startMusic();
+  const tube = e.target.closest('.tube');
+  if (!tube || won) return;
+  const i = +tube.dataset.i;
+  if (selected === -1){
+    if (tubes[i].length){ selected = i; render(); }
+    return;
+  }
+  if (selected === i){ selected = -1; render(); return; }
+  const ok = pour(selected, i);
+  if (!ok){
+    tube.classList.add('shake');
+    beep(140, 0.15, 'square');
+    setTimeout(function(){ tube.classList.remove('shake'); }, 320);
+  }
+});
+
+document.getElementById('undo').addEventListener('click', function(){ startMusic(); undo(); });
+document.getElementById('restart').addEventListener('click', function(){ startMusic(); restart(); });
+document.getElementById('next').addEventListener('click', function(){
+  stage++;
+  bumpMax();
+  localStorage.setItem('bs_stage', String(stage));
+  document.getElementById('overlay').classList.add('hidden');
+  generate(stage);
+});
+document.getElementById('again').addEventListener('click', function(){
+  stage = 1;
+  journeyDone = false;
+  maxLevel = 1;
+  localStorage.setItem('bs_stage', '1');
+  localStorage.setItem('bs_max', '1');
+  localStorage.removeItem('bs_done');
+  document.getElementById('overlay').classList.add('hidden');
+  generate(stage);
+});
+document.getElementById('endless').addEventListener('click', function(){
+  stage = CITIES.length * PER_CITY + 1;
+  journeyDone = true;
+  maxLevel = CITIES.length * PER_CITY;
+  localStorage.setItem('bs_max', String(maxLevel));
+  localStorage.setItem('bs_stage', String(stage));
+  localStorage.setItem('bs_done', '1');
+  document.getElementById('overlay').classList.add('hidden');
+  generate(stage);
+});
+document.getElementById('mute').addEventListener('click', function(){
+  muted = !muted;
+  localStorage.setItem('bs_mute', muted ? '1' : '0');
+  document.getElementById('ic-on').style.display = muted ? 'none' : '';
+  document.getElementById('ic-off').style.display = muted ? '' : 'none';
+  if (muted && musicGain) musicGain.gain.value = 0;
+  if (!muted){ startMusic(); if (musicGain) musicGain.gain.value = vol / 100 * 0.5; }
+});
+document.getElementById('vol').addEventListener('input', function(e){
+  vol = +e.target.value;
+  localStorage.setItem('bs_vol', String(vol));
+  applyVolume();
+});
+window.addEventListener('keydown', function(){ startMusic(); }, {once: true});
+
+window.__test = {
+  set: function(a){ tubes = a.map(t => t.slice()); hist = []; moves = 0; won = false; selected = -1; render(); },
+  state: function(){ return tubes; },
+  pour: pour,
+  isWin: isWin,
+  gen: generate,
+  stage: function(){ return stage; }
+};
+
+if (journeyDone && stage <= CITIES.length * PER_CITY) stage = CITIES.length * PER_CITY + 1;
+applyVolume();
+generate(stage);
+</script>
+</body>
+</html>
